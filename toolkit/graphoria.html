@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>✨ Graphoria Magic Match! ✨</title>
+    <title>Graphoria Match</title>
     <style>
         /* 100% OFFLINE - NO EXTERNAL FONTS OR FILES */
         * {
@@ -13,7 +13,7 @@
 
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            background: #f5f5f5;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -27,30 +27,32 @@
 
         h1 {
             font-size: 2rem;
-            color: #d63031;
-            text-shadow: 2px 2px 0px #fff;
+            color: #111;
+            text-shadow: 1px 1px 0 #fff;
             margin: 10px 0;
             text-align: center;
+            letter-spacing: 0.02em;
         }
 
         #timer-display {
             font-size: 3.5rem;
             font-weight: 900;
-            color: #6c5ce7;
+            color: #222;
             background: white;
             padding: 5px 30px;
             border-radius: 20px;
-            box-shadow: 0 8px 0 #a29bfe, 0 10px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 0 #aaa, 0 10px 15px rgba(0,0,0,0.08);
             margin-bottom: 15px;
             min-width: 180px;
             text-align: center;
             transition: transform 0.2s, color 0.3s, background 0.3s;
+            border: 2px solid #ddd;
         }
 
         #timer-display.urgent {
             color: #fff;
-            background: #d63031;
-            box-shadow: 0 8px 0 #b71c1c, 0 10px 15px rgba(214, 48, 49, 0.4);
+            background: #111;
+            box-shadow: 0 8px 0 #000, 0 10px 15px rgba(0,0,0,0.4);
             animation: pulse 0.5s infinite alternate;
         }
 
@@ -69,26 +71,29 @@
         }
 
         .column {
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.7);
             padding: 15px;
             border-radius: 25px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.05);
             flex: 1;
             min-width: 280px;
+            border: 1px solid #ddd;
         }
 
         .column h3 {
             margin: 0 0 10px 0;
             text-align: center;
             font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
         }
 
-        #left-col h3 { color: #e17055; }
-        #right-col h3 { color: #00b894; }
+        #left-col h3 { color: #222; }
+        #right-col h3 { color: #444; }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr); /* 4 columns for a nice 4x5 layout */
+            grid-template-columns: repeat(4, 1fr);
             gap: 10px;
         }
 
@@ -101,29 +106,30 @@
             font-weight: 800;
             border-radius: 15px;
             cursor: grab;
-            touch-action: none; 
+            touch-action: none;
             transition: transform 0.2s, background 0.2s, opacity 0.3s;
             box-shadow: 0 5px 0 rgba(0,0,0,0.15);
             position: relative;
+            border: 3px solid #aaa;
         }
 
         .left-card {
-            background: #ffeaa7;
-            color: #d35400;
-            border: 3px solid #fdcb6e;
+            background: #e8e8e8;
+            color: #111;
+            border-color: #999;
         }
 
         .right-card {
-            background: #81ecec;
-            color: #006266;
-            border: 3px solid #00cec9;
+            background: #dcdcdc;
+            color: #000;
+            border-color: #888;
             cursor: default;
         }
 
         .num-card.matched {
-            background: #55efc4 !important;
-            border-color: #00b894 !important;
-            color: #006246 !important;
+            background: #222 !important;
+            border-color: #000 !important;
+            color: #fff !important;
             box-shadow: 0 2px 0 rgba(0,0,0,0.1);
             transform: scale(0.95);
             cursor: default;
@@ -131,11 +137,21 @@
         }
 
         .num-card.matched::after {
-            content: '🌟';
+            content: '✓';
             position: absolute;
             font-size: 1.2rem;
             top: -5px;
             right: -5px;
+            color: white;
+            background: #000;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid #fff;
         }
 
         .drag-clone {
@@ -146,6 +162,9 @@
             pointer-events: none;
             box-shadow: 0 15px 25px rgba(0,0,0,0.3);
             transition: none;
+            border: 3px solid #555;
+            background: #e0e0e0;
+            color: #000;
         }
 
         .shake {
@@ -162,7 +181,7 @@
         .overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.5);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -182,6 +201,7 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.2);
             max-width: 90%;
             animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #ccc;
         }
 
         @keyframes popIn {
@@ -191,13 +211,13 @@
 
         .overlay-box h2 {
             font-size: 2rem;
-            color: #6c5ce7;
+            color: #111;
             margin: 10px 0;
         }
 
         .overlay-box p {
             font-size: 1.2rem;
-            color: #2d3436;
+            color: #333;
             margin: 10px 0;
         }
 
@@ -205,78 +225,81 @@
             font-size: 4rem;
             display: block;
             margin: 10px 0;
+            /* no emoji here – replaced with a decorative symbol */
+            font-weight: 900;
+            color: #000;
+            line-height: 1;
         }
 
-kbd {
-    background: #0984e3;
-    color: white;
-    padding: 4px 12px;
-    border-radius: 8px;
-    box-shadow: 0 4px 0 #0652a1;
-    font-family: inherit;
-    font-weight: bold;
-    font-size: 1.1rem;
-    cursor: pointer;
-    display: inline-block;
-    transition: transform 0.1s, box-shadow 0.1s;
-}
+        kbd {
+            background: #333;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 0 #000;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.1s, box-shadow 0.1s;
+            border: 1px solid #666;
+        }
 
-kbd:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #0652a1;
-}
-
-
+        kbd:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #000;
+        }
 
         .highlight-target {
-            background: #a29bfe !important;
-            border-color: #6c5ce7 !important;
+            background: #aaa !important;
+            border-color: #333 !important;
             transform: scale(1.1);
         }
     </style>
 </head>
 <body>
 
-    <h1>✨ Graphoria Magic Match! ✨</h1>
+    <h1>Graphoria Match</h1>
     
     <div id="timer-display">01:00</div>
 
     <div id="game-area">
         <div id="left-col" class="column">
-            <h3>🧸 Find & Drag</h3>
+            <h3>Find &amp; Drag</h3>
             <div id="left-grid" class="grid"></div>
         </div>
         <div id="right-col" class="column">
-            <h3>🎯 Drop on Match</h3>
+            <h3>Drop on Match</h3>
             <div id="right-grid" class="grid"></div>
         </div>
     </div>
 
-    <!-- START SCREEN (Hides numbers before game starts!) -->
+    <!-- START SCREEN -->
     <div id="start-overlay" class="overlay">
         <div class="overlay-box">
-            <span class="big-emoji">🚀</span>
+            <span class="big-emoji">▶</span>
             <h2>Ready to Play?</h2>
             <p>Find the matching numbers as fast as you can!</p>
-            <p style="margin-top: 20px;">Press <kbd>SPACE</kbd> to Start!</p>
+            <p style="margin-top: 20px;">Press <kbd>SPACE</kbd> to Start</p>
         </div>
     </div>
 
     <!-- RESULT SCREEN -->
     <div id="result-overlay" class="overlay hidden">
         <div class="overlay-box">
-            <span class="big-emoji" id="result-emoji">🏆</span>
-            <h2 id="result-title">Great Job!</h2>
-            <p id="result-score">You found 0 out of 0 matches!</p>
-            <p style="font-size: 1rem; color: #636e72; margin-top: 20px;">Press <kbd>SPACE</kbd> to play again!</p>
+            <span class="big-emoji" id="result-emoji">✓</span>
+            <h2 id="result-title">Great Job</h2>
+            <p id="result-score">You found 0 out of 0 matches</p>
+            <p style="font-size: 1rem; color: #666; margin-top: 20px;">Press <kbd>SPACE</kbd> to play again</p>
         </div>
     </div>
 
     <script>
-        // --- CONFIG (Based on research for kids!) ---
-        const TOTAL_MATCHES = 10; // 10 matches is a great sweet spot for kids
-        const DISTRACTORS_PER_SIDE = 10; // Total 20 items per side (4x5 grid)
-        const TIME_LIMIT = 60; // 60 seconds is scientifically better than 30 to prevent anxiety
+        // --- CONFIG ---
+        const TOTAL_MATCHES = 10;
+        const DISTRACTORS_PER_SIDE = 10;
+        const TIME_LIMIT = 60;
         
         let state = 'idle'; // 'idle', 'playing', 'finished'
         let timerInterval = null;
@@ -302,19 +325,17 @@ kbd:active {
         const resultTitle = document.getElementById('result-title');
         const resultScore = document.getElementById('result-score');
 
+        // --- SPACEBAR LISTENER ---
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleSpacePress();
+            }
+        });
 
-// --- SPACEBAR LISTENER ---
-document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
-        e.preventDefault();
-        handleSpacePress();
-    }
-});
-
-document.querySelectorAll('kbd').forEach(el => {
-    el.addEventListener('click', handleSpacePress);
-});
-
+        document.querySelectorAll('kbd').forEach(el => {
+            el.addEventListener('click', handleSpacePress);
+        });
 
         function handleSpacePress() {
             if (state === 'idle') {
@@ -330,11 +351,9 @@ document.querySelectorAll('kbd').forEach(el => {
             foundMatches = 0;
             timeLeft = TIME_LIMIT;
             
-            // Hide overlays
             startOverlay.classList.add('hidden');
             resultOverlay.classList.add('hidden');
             
-            // Generate the board NOW (so they can't memorize it beforehand!)
             generateNumbers();
             startTimer();
             updateTimerDisplay();
@@ -361,7 +380,7 @@ document.querySelectorAll('kbd').forEach(el => {
             leftGrid.innerHTML = '';
             rightGrid.innerHTML = '';
 
-            // 1. Generate the exact matches (Using 2-digit numbers 10-99 for aptitude)
+            // 1. Generate the exact matches (2-digit numbers 10-99)
             const matches = [];
             while (matches.length < TOTAL_MATCHES) {
                 const n = Math.floor(Math.random() * 90) + 10; 
@@ -526,7 +545,6 @@ document.querySelectorAll('kbd').forEach(el => {
                 timeLeft--;
                 updateTimerDisplay();
                 
-                // Add urgent styling when under 10 seconds!
                 if (timeLeft <= 10) {
                     timerDisplay.classList.add('urgent');
                 }
@@ -549,20 +567,20 @@ document.querySelectorAll('kbd').forEach(el => {
 
         // --- RESULTS ---
         function showResults() {
-            resultScore.textContent = `You found ${foundMatches} out of ${TOTAL_MATCHES} matches!`;
+            resultScore.textContent = `You found ${foundMatches} out of ${TOTAL_MATCHES} matches`;
 
             if (foundMatches === TOTAL_MATCHES) {
-                resultEmoji.textContent = '🏆';
-                resultTitle.textContent = 'Perfect Score!';
-                resultTitle.style.color = '#00b894';
+                resultEmoji.textContent = '★';
+                resultTitle.textContent = 'Perfect Score';
+                resultTitle.style.color = '#000';
             } else if (foundMatches >= TOTAL_MATCHES * 0.7) {
-                resultEmoji.textContent = '🌟';
-                resultTitle.textContent = 'Great Job!';
-                resultTitle.style.color = '#6c5ce7';
+                resultEmoji.textContent = '✓';
+                resultTitle.textContent = 'Great Job';
+                resultTitle.style.color = '#222';
             } else {
-                resultEmoji.textContent = '🧸';
-                resultTitle.textContent = 'Good Try!';
-                resultTitle.style.color = '#e17055';
+                resultEmoji.textContent = '○';
+                resultTitle.textContent = 'Good Try';
+                resultTitle.style.color = '#555';
             }
 
             resultOverlay.classList.remove('hidden');
