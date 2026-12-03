@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>✨ Graphoria Magic Match! ✨</title>
+    <style>
+        /* 100% OFFLINE - NO EXTERNAL FONTS OR FILES */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #d63031;
+            text-shadow: 2px 2px 0px #fff;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        #timer-display {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #6c5ce7;
+            background: white;
+            padding: 5px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 #a29bfe, 0 10px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            min-width: 180px;
+            text-align: center;
+            transition: transform 0.2s, color 0.3s, background 0.3s;
+        }
+
+        #timer-display.urgent {
+            color: #fff;
+            background: #d63031;
+            box-shadow: 0 8px 0 #b71c1c, 0 10px 15px rgba(214, 48, 49, 0.4);
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        #game-area {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .column h3 {
+            margin: 0 0 10px 0;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        #left-col h3 { color: #e17055; }
+        #right-col h3 { color: #00b894; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 columns for a nice 4x5 layout */
+            gap: 10px;
+        }
+
+        .num-card {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            border-radius: 15px;
+            cursor: grab;
+            touch-action: none; 
+            transition: transform 0.2s, background 0.2s, opacity 0.3s;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .left-card {
+            background: #ffeaa7;
+            color: #d35400;
+            border: 3px solid #fdcb6e;
+        }
+
+        .right-card {
+            background: #81ecec;
+            color: #006266;
+            border: 3px solid #00cec9;
+            cursor: default;
+        }
+
+        .num-card.matched {
+            background: #55efc4 !important;
+            border-color: #00b894 !important;
+            color: #006246 !important;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+            transform: scale(0.95);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .num-card.matched::after {
+            content: '🌟';
+            position: absolute;
+            font-size: 1.2rem;
+            top: -5px;
+            right: -5px;
+        }
+
+        .drag-clone {
+            position: fixed;
+            z-index: 1000;
+            opacity: 0.9;
+            transform: scale(1.1) rotate(3deg);
+            pointer-events: none;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3);
+            transition: none;
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-2deg); }
+            75% { transform: translateX(8px) rotate(2deg); }
+        }
+
+        /* Overlays (Start & Results) */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay-box {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .overlay-box h2 {
+            font-size: 2rem;
+            color: #6c5ce7;
+            margin: 10px 0;
+        }
+
+        .overlay-box p {
+            font-size: 1.2rem;
+            color: #2d3436;
+            margin: 10px 0;
+        }
+
+        .overlay-box .big-emoji {
+            font-size: 4rem;
+            display: block;
+            margin: 10px 0;
+        }
+
+kbd {
+    background: #0984e3;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 0 #0652a1;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: inline-block;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+kbd:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0652a1;
+}
+
+
+
+        .highlight-target {
+            background: #a29bfe !important;
+            border-color: #6c5ce7 !important;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ Graphoria Magic Match! ✨</h1>
+    
+    <div id="timer-display">01:00</div>
+
+    <div id="game-area">
+        <div id="left-col" class="column">
+            <h3>🧸 Find & Drag</h3>
+            <div id="left-grid" class="grid"></div>
+        </div>
+        <div id="right-col" class="column">
+            <h3>🎯 Drop on Match</h3>
+            <div id="right-grid" class="grid"></div>
+        </div>
+    </div>
+
+    <!-- START SCREEN (Hides numbers before game starts!) -->
+    <div id="start-overlay" class="overlay">
+        <div class="overlay-box">
+            <span class="big-emoji">🚀</span>
+            <h2>Ready to Play?</h2>
+            <p>Find the matching numbers as fast as you can!</p>
+            <p style="margin-top: 20px;">Press <kbd>SPACE</kbd> to Start!</p>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-overlay" class="overlay hidden">
+        <div class="overlay-box">
+            <span class="big-emoji" id="result-emoji">🏆</span>
+            <h2 id="result-title">Great Job!</h2>
+            <p id="result-score">You found 0 out of 0 matches!</p>
+            <p style="font-size: 1rem; color: #636e72; margin-top: 20px;">Press <kbd>SPACE</kbd> to play again!</p>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIG (Based on research for kids!) ---
+        const TOTAL_MATCHES = 10; // 10 matches is a great sweet spot for kids
+        const DISTRACTORS_PER_SIDE = 10; // Total 20 items per side (4x5 grid)
+        const TIME_LIMIT = 60; // 60 seconds is scientifically better than 30 to prevent anxiety
+        
+        let state = 'idle'; // 'idle', 'playing', 'finished'
+        let timerInterval = null;
+        let timeLeft = TIME_LIMIT;
+        let foundMatches = 0;
+        
+        // Drag state
+        let isDragging = false;
+        let draggedNum = null;
+        let draggedEl = null;
+        let dragClone = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        let currentHoveredRightCard = null;
+
+        // --- DOM ELEMENTS ---
+        const timerDisplay = document.getElementById('timer-display');
+        const leftGrid = document.getElementById('left-grid');
+        const rightGrid = document.getElementById('right-grid');
+        const startOverlay = document.getElementById('start-overlay');
+        const resultOverlay = document.getElementById('result-overlay');
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultTitle = document.getElementById('result-title');
+        const resultScore = document.getElementById('result-score');
+
+
+// --- SPACEBAR LISTENER ---
+document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+        e.preventDefault();
+        handleSpacePress();
+    }
+});
+
+document.querySelectorAll('kbd').forEach(el => {
+    el.addEventListener('click', handleSpacePress);
+});
+
+
+        function handleSpacePress() {
+            if (state === 'idle') {
+                startGame();
+            } else if (state === 'finished') {
+                resetToIdle();
+            }
+        }
+
+        // --- GAME LOGIC ---
+        function startGame() {
+            state = 'playing';
+            foundMatches = 0;
+            timeLeft = TIME_LIMIT;
+            
+            // Hide overlays
+            startOverlay.classList.add('hidden');
+            resultOverlay.classList.add('hidden');
+            
+            // Generate the board NOW (so they can't memorize it beforehand!)
+            generateNumbers();
+            startTimer();
+            updateTimerDisplay();
+            
+            timerDisplay.classList.remove('urgent');
+        }
+
+        function endGame() {
+            state = 'finished';
+            stopTimer();
+            showResults();
+        }
+
+        function resetToIdle() {
+            state = 'idle';
+            leftGrid.innerHTML = '';
+            rightGrid.innerHTML = '';
+            timerDisplay.textContent = '01:00';
+            timerDisplay.classList.remove('urgent');
+            startOverlay.classList.remove('hidden');
+        }
+
+        function generateNumbers() {
+            leftGrid.innerHTML = '';
+            rightGrid.innerHTML = '';
+
+            // 1. Generate the exact matches (Using 2-digit numbers 10-99 for aptitude)
+            const matches = [];
+            while (matches.length < TOTAL_MATCHES) {
+                const n = Math.floor(Math.random() * 90) + 10; 
+                if (!matches.includes(n)) matches.push(n);
+            }
+
+            // 2. Generate distractors
+            const leftDistractors = generateUniqueDistractors(matches, DISTRACTORS_PER_SIDE);
+            const rightDistractors = generateUniqueDistractors([...matches, ...leftDistractors], DISTRACTORS_PER_SIDE);
+
+            // 3. Combine and shuffle
+            const leftNums = shuffle([...matches, ...leftDistractors]);
+            const rightNums = shuffle([...matches, ...rightDistractors]);
+
+            // 4. Render Left Cards
+            leftNums.forEach(num => {
+                const el = document.createElement('div');
+                el.className = 'num-card left-card';
+                el.textContent = num;
+                el.dataset.num = num;
+                attachDragEvents(el);
+                leftGrid.appendChild(el);
+            });
+
+            // 5. Render Right Cards
+            rightNums.forEach(num => {
+                const el = document.createElement('div');
+                el.className = 'num-card right-card';
+                el.textContent = num;
+                el.dataset.num = num;
+                rightGrid.appendChild(el);
+            });
+        }
+
+        function generateUniqueDistractors(excludeList, count) {
+            const distractors = [];
+            while (distractors.length < count) {
+                const n = Math.floor(Math.random() * 90) + 10;
+                if (!excludeList.includes(n) && !distractors.includes(n)) {
+                    distractors.push(n);
+                }
+            }
+            return distractors;
+        }
+
+        // --- CUSTOM DRAG & DROP ---
+        function attachDragEvents(el) {
+            el.addEventListener('pointerdown', onPointerDown);
+        }
+
+        function onPointerDown(e) {
+            if (state !== 'playing') return;
+            if (e.target.classList.contains('matched')) return;
+
+            isDragging = true;
+            draggedEl = e.target;
+            draggedNum = parseInt(draggedEl.dataset.num);
+            
+            const rect = draggedEl.getBoundingClientRect();
+            dragClone = draggedEl.cloneNode(true);
+            dragClone.classList.add('drag-clone');
+            dragClone.style.width = rect.width + 'px';
+            dragClone.style.height = rect.height + 'px';
+            document.body.appendChild(dragClone);
+
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            
+            moveClone(e.clientX, e.clientY);
+            draggedEl.style.opacity = '0.4';
+
+            document.addEventListener('pointermove', onPointerMove);
+            document.addEventListener('pointerup', onPointerUp);
+            e.preventDefault(); 
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            moveClone(e.clientX, e.clientY);
+            checkHover(e.clientX, e.clientY);
+        }
+
+        function onPointerUp(e) {
+            if (!isDragging) return;
+            isDragging = false;
+
+            document.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('pointerup', onPointerUp);
+
+            dragClone.style.display = 'none'; 
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            dragClone.style.display = '';
+            
+            const rightCard = target ? target.closest('.right-card') : null;
+
+            if (rightCard && !rightCard.classList.contains('matched')) {
+                const targetNum = parseInt(rightCard.dataset.num);
+                
+                if (draggedNum === targetNum) {
+                    handleMatch(draggedEl, rightCard);
+                } else {
+                    handleFail(rightCard);
+                }
+            }
+
+            if (currentHoveredRightCard) {
+                currentHoveredRightCard.classList.remove('highlight-target');
+                currentHoveredRightCard = null;
+            }
+            
+            draggedEl.style.opacity = '1';
+            if (dragClone && dragClone.parentNode) {
+                dragClone.parentNode.removeChild(dragClone);
+            }
+            dragClone = null;
+        }
+
+        function moveClone(x, y) {
+            if (!dragClone) return;
+            dragClone.style.left = (x - offsetX) + 'px';
+            dragClone.style.top = (y - offsetY) + 'px';
+        }
+
+        function checkHover(x, y) {
+            dragClone.style.display = 'none';
+            const target = document.elementFromPoint(x, y);
+            dragClone.style.display = '';
+            
+            const rightCard = target ? target.closest('.right-card') : null;
+
+            if (currentHoveredRightCard && currentHoveredRightCard !== rightCard) {
+                currentHoveredRightCard.classList.remove('highlight-target');
+            }
+
+            if (rightCard && !rightCard.classList.contains('matched')) {
+                rightCard.classList.add('highlight-target');
+                currentHoveredRightCard = rightCard;
+            } else {
+                currentHoveredRightCard = null;
+            }
+        }
+
+        function handleMatch(leftEl, rightEl) {
+            leftEl.classList.add('matched');
+            rightEl.classList.add('matched');
+            leftEl.style.opacity = '1'; 
+            foundMatches++;
+
+            if (foundMatches === TOTAL_MATCHES) {
+                setTimeout(() => endGame(), 500);
+            }
+        }
+
+        function handleFail(rightEl) {
+            rightEl.classList.add('shake');
+            setTimeout(() => rightEl.classList.remove('shake'), 400);
+        }
+
+        // --- COUNTDOWN TIMER ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                // Add urgent styling when under 10 seconds!
+                if (timeLeft <= 10) {
+                    timerDisplay.classList.add('urgent');
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const secs = String(timeLeft % 60).padStart(2, '0');
+            timerDisplay.textContent = `${mins}:${secs}`;
+        }
+
+        // --- RESULTS ---
+        function showResults() {
+            resultScore.textContent = `You found ${foundMatches} out of ${TOTAL_MATCHES} matches!`;
+
+            if (foundMatches === TOTAL_MATCHES) {
+                resultEmoji.textContent = '🏆';
+                resultTitle.textContent = 'Perfect Score!';
+                resultTitle.style.color = '#00b894';
+            } else if (foundMatches >= TOTAL_MATCHES * 0.7) {
+                resultEmoji.textContent = '🌟';
+                resultTitle.textContent = 'Great Job!';
+                resultTitle.style.color = '#6c5ce7';
+            } else {
+                resultEmoji.textContent = '🧸';
+                resultTitle.textContent = 'Good Try!';
+                resultTitle.style.color = '#e17055';
+            }
+
+            resultOverlay.classList.remove('hidden');
+        }
+
+        // --- UTILS ---
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>
